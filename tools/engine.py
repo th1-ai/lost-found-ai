@@ -27,7 +27,7 @@ from core.adapters import get_sheets
 from core.config import Settings, repo_root, sub_data_dir
 from core.i18n import strip_accents
 from core.llm import LLMResult, LLMSchemaError, complete
-from core.store import Item, Store
+from core.store import Item, Store, sql_name
 from core.templates import build_prompt
 
 SCHEMAS_DIR = Path(__file__).resolve().parent.parent / "prompts" / "schemas"
@@ -703,7 +703,7 @@ def update_item(store: Store, item_id: str, **fields: Any) -> None:
     from core.store import utcnow
     if not fields:
         return
-    cols = ", ".join(f"{k}=?" for k in fields)
+    cols = ", ".join(f"{sql_name(k)}=?" for k in fields)
     store.db.execute(f"UPDATE lf_items SET {cols}, updated_at=? WHERE id=?",
                      (*fields.values(), utcnow(), item_id))
 
@@ -745,7 +745,7 @@ def update_claim(store: Store, claim_id: str, **fields: Any) -> None:
     from core.store import utcnow
     if not fields:
         return
-    cols = ", ".join(f"{k}=?" for k in fields)
+    cols = ", ".join(f"{sql_name(k)}=?" for k in fields)
     store.db.execute(f"UPDATE lf_claims SET {cols}, updated_at=? WHERE id=?",
                      (*fields.values(), utcnow(), claim_id))
 
